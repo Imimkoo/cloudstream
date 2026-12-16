@@ -458,28 +458,42 @@ object SettingsFragmentScreen : Screen {
             commitHash to buildTimestamp
         }
 
-        Row(
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .focusOutline()
-                .clickable {
-                    clipboardHelper(
-                        txt(R.string.extension_version),
-                        "${BuildConfig.VERSION_NAME} $commitHash $buildTimestamp"
-                    )
-                },
-        ) {
-            ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-                Text(text = BuildConfig.VERSION_NAME)
-                if (commitHash != "") {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .focusOutline()
+                    .clickable {
+                        clipboardHelper(
+                            txt(R.string.extension_version),
+                            "${BuildConfig.VERSION_NAME} $commitHash $buildTimestamp"
+                        )
+                    },
+            ) {
+                ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                    Text(text = BuildConfig.VERSION_NAME)
+                    if (commitHash != "") {
+                        Text("•")
+                        Text(text = commitHash)
+                    }
                     Text("•")
-                    Text(text = commitHash)
+                    Text(text = buildTimestamp)
                 }
-                Text("•")
-                Text(text = buildTimestamp)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 6.dp),
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.app_developer),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
