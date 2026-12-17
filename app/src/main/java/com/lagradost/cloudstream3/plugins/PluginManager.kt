@@ -390,8 +390,9 @@ object PluginManager {
                     return@mapNotNull null
                 }
             }
-            //Omit NSFW, if disabled
-            if (!settingsForProvider.enableAdult) {
+            // Respect the adult-content setting for filtered downloads.
+            // AutoDownloadMode.All is an explicit request to install every available plugin.
+            if (!settingsForProvider.enableAdult && mode != AutoDownloadMode.All) {
                 if (tvtypes.contains(TvType.NSFW.name)) {
                     return@mapNotNull null
                 }

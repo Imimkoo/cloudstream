@@ -13,15 +13,20 @@ import androidx.compose.ui.res.integerArrayResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.appcompat.app.AlertDialog
+import com.lagradost.cloudstream3.AutoDownloadMode
 import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CommonActivity.activity
 import com.lagradost.cloudstream3.MainActivityScreen
 import com.lagradost.cloudstream3.R
+import com.lagradost.cloudstream3.InternalAPI
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.services.BackupWorkManager
+import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.ui.settings.SettingsFragmentScreen.launchSafe
 import com.lagradost.cloudstream3.utils.BackupUtils
+import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 import com.lagradost.cloudstream3.utils.BackupUtils.restorePrompt
 import com.lagradost.cloudstream3.utils.InAppUpdater.installPreReleaseIfNeeded
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
@@ -38,6 +43,7 @@ object SettingsUpdatesScreen : SearchableSettings {
     @Composable
     override fun getTitleRes(): String = stringResource(R.string.category_updates)
 
+    @OptIn(InternalAPI::class)
     @Composable
     override fun getPreferences(): List<Preference> {
         val settings = rememberAppSettings()
@@ -182,6 +188,29 @@ object SettingsUpdatesScreen : SearchableSettings {
                         title = stringResource(R.string.automatic_plugin_updates),
                         icon = painterResource(R.drawable.extension_24px),
                         preference = settings.plugins.autoUpdate,
+                    ),
+
+                    Preference.PreferenceItem.TextPreference(
+                        title = "تنزيل جميع الإضافات الآن",
+                        subtitle = "تنزيل وتثبيت كل الإضافات المتاحة من جميع المستودعات المضافة، بما فيها إضافات المحتوى المخصص للبالغين.",
+                        icon = painterResource(R.drawable.extention_download),
+                        onClick = {
+                            activity?.let { currentActivity ->
+                                AlertDialog.Builder(currentActivity)
+                                    .setTitle("تنزيل جميع الإضافات؟")
+                                    .setMessage("سيتم تنزيل كل الإضافات غير المثبتة من جميع المستودعات. قد يستغرق ذلك وقتاً ويستهلك مساحة تخزين وبيانات كبيرة.")
+                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .setPositiveButton("تنزيل الكل") { _, _ ->
+                                        ioSafe {
+                                            PluginManager.___DO_NOT_CALL_FROM_A_PLUGIN_downloadNotExistingPluginsAndLoad(
+                                                currentActivity,
+                                                AutoDownloadMode.All
+                                            )
+                                        }
+                                    }
+                                    .show()
+                            }
+                        }
                     ),
 
                     /*Preference.PreferenceItem.ListPreference(
