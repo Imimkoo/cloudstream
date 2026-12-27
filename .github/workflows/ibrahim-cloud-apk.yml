@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ibrahim-cloud-apk
+  group: ibrahim-cloud-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
