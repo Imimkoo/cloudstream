@@ -9,6 +9,7 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKeys
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.HomePageList
+import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.amap
 import com.lagradost.cloudstream3.mvvm.Resource
@@ -69,6 +70,19 @@ class SearchViewModel : ViewModel() {
 
     fun reloadRepos() {
         repos = apis.withLock { apis.map { APIRepository(it) } }
+    }
+
+    private fun afterPluginsLoaded(unused: Boolean) {
+        reloadRepos()
+    }
+
+    init {
+        MainActivity.afterPluginsLoadedEvent += ::afterPluginsLoaded
+    }
+
+    override fun onCleared() {
+        MainActivity.afterPluginsLoadedEvent -= ::afterPluginsLoaded
+        super.onCleared()
     }
 
     fun searchAndCancel(

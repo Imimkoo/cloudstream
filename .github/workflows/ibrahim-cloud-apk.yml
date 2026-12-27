@@ -4,10 +4,11 @@ on:
   push:
     branches:
       - ibrahim-cloud-branding
+      - ibrahim-unified-adult-platform
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ibrahim-cloud-apk
@@ -41,3 +42,12 @@ jobs:
           path: app/build/outputs/apk/stable/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish installable APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ibrahim-unified-${{ github.run_number }}
+          name: Ibrahim Unified Android ${{ github.run_number }}
+          files: app/build/outputs/apk/stable/debug/*.apk
+          prerelease: true
+          make_latest: false

@@ -516,12 +516,22 @@ class HomeViewModel : ViewModel() {
                 return@ioSafe
             }
 
-            val api = getApiFromNameNull(preferredApiName)
-            if (preferredApiName == noneApi.name) {
+            val selectedApiName = preferredApiName ?: IbrahimGlobalFeedApi.NAME
+            val api: MainAPI? = if (selectedApiName == IbrahimGlobalFeedApi.NAME) {
+                IbrahimGlobalFeedApi()
+            } else {
+                getApiFromNameNull(selectedApiName)
+            }
+            if (selectedApiName == IbrahimGlobalFeedApi.NAME) {
+                if (preferredApiName == null || fromUI) {
+                    DataStoreHelper.currentHomePage = IbrahimGlobalFeedApi.NAME
+                }
+                api?.let { loadAndCancel(it) } ?: loadAndCancel(noneApi)
+            } else if (selectedApiName == noneApi.name) {
                 // just set to random
                 if (fromUI) DataStoreHelper.currentHomePage = noneApi.name
                 loadAndCancel(noneApi)
-            } else if (preferredApiName == randomApi.name) {
+            } else if (selectedApiName == randomApi.name) {
                 // randomize the api, if none exist like if not loaded or not installed
                 // then use nothing
                 val validAPIs = context?.filterProviderByPreferredMedia()
@@ -539,8 +549,8 @@ class HomeViewModel : ViewModel() {
                     loadAndCancel(noneApi)
                 } else {
                     _page.postValue(Resource.Loading())
-                    if (preferredApiName != null)
-                        _apiName.postValue(preferredApiName)
+                    if (selectedApiName.isNotBlank())
+                        _apiName.postValue(selectedApiName)
                 }
             } else {
                 // if the api is found, then set it to it and save key

@@ -9,6 +9,8 @@ import android.os.Build
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.core.content.edit
+import androidx.preference.PreferenceManager
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -17,6 +19,10 @@ import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.mvvm.safeAsync
 import com.lagradost.cloudstream3.plugins.PluginManager
+import com.lagradost.cloudstream3.MainAPI.Companion.settingsForProvider
+import com.lagradost.cloudstream3.ui.home.IbrahimGlobalFeedApi
+import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
+import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
@@ -71,6 +77,42 @@ class CloudStreamApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+
+        // Adult sources are provided by their original CloudStream plugin repository.
+        // The APK only configures the official repository; it does not rehost plugin code.
+        settingsForProvider.enableAdult = true
+
+        val adultRepositoryUrl =
+            "https://raw.githubusercontent.com/AminSiddika/AIO-Hentai/main/repo.json"
+        val existingRepositories =
+            getKey<Array<RepositoryData>>("PREBUILT_REPOSITORIES") ?: emptyArray()
+        if (existingRepositories.none { it.url == adultRepositoryUrl }) {
+            val repository = RepositoryData(
+                iconUrl = "https://raw.githubusercontent.com/AminSiddika/AIO-Hentai/builds/AIO-Hentai/icon.png",
+                name = "AIO-Hentai",
+                url = adultRepositoryUrl,
+                description = "85 adult video sources"
+            )
+            setKey("PREBUILT_REPOSITORIES", existingRepositories + repository)
+        }
+
+        // Enable the media types used by the adult-source bundle on first install/migration.
+        if (getKey<Boolean>("IBRAHIM_MEDIA_TYPES_INITIALIZED") != true) {
+            PreferenceManager.getDefaultSharedPreferences(this).edit {
+                putStringSet(
+                    getString(R.string.prefer_media_type_key),
+                    TvType.values().map { it.ordinal.toString() }.toSet()
+                )
+            }
+            setKey("IBRAHIM_MEDIA_TYPES_INITIALIZED", true)
+        }
+
+        // Make the cross-site home feed the default once, while preserving later user choices.
+        if (getKey<Boolean>("IBRAHIM_GLOBAL_FEED_DEFAULTED") != true) {
+            DataStoreHelper.currentHomePage = IbrahimGlobalFeedApi.NAME
+            setKey("IBRAHIM_GLOBAL_FEED_DEFAULTED", true)
+        }
+
         // If we want to initialize Coil as early as possible, maybe when
         // loading an image or GIF in a splash screen activity.
         // buildImageLoader(applicationContext)

@@ -383,6 +383,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
 
         fun Context.selectHomepage(selectedApiName: String?, callback: (String) -> Unit) {
             val validAPIs = filterProviderByPreferredMedia().toMutableList()
+            validAPIs.add(0, IbrahimGlobalFeedApi())
 
             validAPIs.add(0, randomApi)
             validAPIs.add(0, noneApi)
