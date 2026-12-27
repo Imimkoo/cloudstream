@@ -82,19 +82,29 @@ class CloudStreamApp : Application(), SingletonImageLoader.Factory {
         // The APK only configures the official repository; it does not rehost plugin code.
         settingsForProvider.enableAdult = true
 
-        val adultRepositoryUrl =
-            "https://raw.githubusercontent.com/AminSiddika/AIO-Hentai/main/repo.json"
         val existingRepositories =
-            getKey<Array<RepositoryData>>("PREBUILT_REPOSITORIES") ?: emptyArray()
-        if (existingRepositories.none { it.url == adultRepositoryUrl }) {
-            val repository = RepositoryData(
+            getKey<Array<RepositoryData>>("PREBUILT_REPOSITORIES")?.toMutableList()
+                ?: mutableListOf()
+        val integratedAdultRepositories = listOf(
+            RepositoryData(
+                iconUrl = "https://raw.githubusercontent.com/admknight/CloudstreamExtensions/refs/heads/master/assets/icon.png",
+                name = "Adam Knight Mega Repo",
+                url = "https://raw.githubusercontent.com/admknight/CloudstreamExtensions/refs/heads/master/repo.json",
+                description = "CloudStream catalogue with 74 curated adult extensions"
+            ),
+            RepositoryData(
                 iconUrl = "https://raw.githubusercontent.com/AminSiddika/AIO-Hentai/builds/AIO-Hentai/icon.png",
                 name = "AIO-Hentai",
-                url = adultRepositoryUrl,
-                description = "85 adult video sources"
+                url = "https://raw.githubusercontent.com/AminSiddika/AIO-Hentai/main/repo.json",
+                description = "85 adult anime, hentai and JAV sources"
             )
-            setKey("PREBUILT_REPOSITORIES", existingRepositories + repository)
+        )
+        integratedAdultRepositories.forEach { repository ->
+            if (existingRepositories.none { it.url == repository.url }) {
+                existingRepositories.add(repository)
+            }
         }
+        setKey("PREBUILT_REPOSITORIES", existingRepositories.toTypedArray())
 
         // Enable the media types used by the adult-source bundle on first install/migration.
         if (getKey<Boolean>("IBRAHIM_MEDIA_TYPES_INITIALIZED") != true) {
