@@ -45,7 +45,7 @@ class IbrahimGlobalFeedApi : MainAPI() {
 
     override var name: String = NAME
     override var mainUrl: String = "https://github.com/AminSiddika/AIO-Hentai"
-    override val lang: String = "en"
+    override var lang: String = "en"
     override val supportedTypes: Set<TvType> = setOf(
         TvType.NSFW,
         TvType.Movie,
