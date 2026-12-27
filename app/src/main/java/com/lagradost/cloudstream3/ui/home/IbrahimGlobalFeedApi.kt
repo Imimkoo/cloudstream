@@ -82,7 +82,14 @@ class IbrahimGlobalFeedApi : MainAPI() {
 
         return requestSlots.withPermit {
             try {
-                val response = source.provider.getMainPage(page, source.page) ?: return@withPermit null
+                val response = source.provider.getMainPage(
+                    page,
+                    MainPageRequest(
+                        source.page.name,
+                        source.page.data,
+                        source.page.horizontalImages
+                    )
+                ) ?: return@withPermit null
                 val items: List<SearchResponse> = response.items
                     .flatMap { it.list }
                     .distinctBy { it.url }
